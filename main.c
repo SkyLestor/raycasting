@@ -37,7 +37,7 @@ int worldMap[MAP_WIDTH][MAP_HEIGHT] = {
 
 Color wallColors[4] = {BLANK, RED, BLUE, GREEN};
 
-Vector2 pos = {4.0f, 4.0f};
+Vector2 pos = {4.5f, 4.5f};
 Vector2 rayDir;
 
 Vector2 dir = {1.0f, 0.0f};
@@ -114,6 +114,7 @@ void HandleMenu(GameState *state, int screenWidth, int screenHeight) {
     DrawText("WOLFENSTEIN CLONE", screenWidth / 2 - 200, screenHeight / 2 - 50, 40, RAYWHITE);
     DrawText("Press ENTER to Play", screenWidth / 2 - 150, screenHeight / 2 + 20, 20, LIGHTGRAY);
     DrawText("Press E for Editor", screenWidth / 2 - 140, screenHeight / 2 + 60, 20, LIGHTGRAY);
+    DrawText("Press ESC to Exit", screenWidth / 2 - 135, screenHeight / 2 + 120, 20, GRAY);
 }
 
 void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
@@ -129,13 +130,23 @@ void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
     int cellSize = screenHeight / MAP_HEIGHT; 
     int offsetX = (screenWidth - (MAP_WIDTH * cellSize)) / 2; // Center it
 
+    float playerPixelX = offsetX + (pos.x * cellSize);
+    float playerPixelY = pos.y * cellSize;
+
+    
+
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
         Vector2 mousePos = GetMousePosition();
         int mapX = (mousePos.x - offsetX) / cellSize;
         int mapY = mousePos.y / cellSize;
 
         if (mapX >= 0 && mapX < MAP_WIDTH && mapY >= 0 && mapY < MAP_HEIGHT) {
-            worldMap[mapX][mapY] = currentBrush;
+            
+            int isPlayerCell = (mapX == (int)pos.x && mapY == (int)pos.y);
+
+            if (!isPlayerCell || currentBrush == 0) {
+                worldMap[mapX][mapY] = currentBrush;
+            }
         }
     }
 
@@ -154,6 +165,15 @@ void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
             DrawRectangleLinesEx(rect, 1, DARKGRAY); // Draw grid outlines
         }
     }
+
+    DrawCircle((int)playerPixelX, (int)playerPixelY, cellSize / 4.0f, MAGENTA);
+
+    Vector2 startLine = { playerPixelX, playerPixelY };
+    Vector2 endLine = { 
+        playerPixelX + (dir.x * cellSize * 0.5f), 
+        playerPixelY + (dir.y * cellSize * 0.5f) 
+    };
+    DrawLineEx(startLine, endLine, 3.0f, MAGENTA);
 }
 
 void HandleGame(int screenWidth, int screenHeight)
@@ -219,6 +239,9 @@ void HandleGame(int screenWidth, int screenHeight)
 
 
     ClearBackground(RAYWHITE);
+
+    DrawRectangleGradientV(0, 0, screenWidth, screenHeight / 2, BLUE, SKYBLUE);           
+    DrawRectangle(0, screenHeight / 2, screenWidth, screenHeight / 2, DARKGREEN);
 
     for (int x = 0; x < screenWidth; x++)
     {
@@ -318,5 +341,7 @@ void HandleGame(int screenWidth, int screenHeight)
             wallColor.b = wallColor.b / 3;
         }
         DrawLine(x, drawStart, x, drawEnd, wallColor);
+
     }
+
 }
