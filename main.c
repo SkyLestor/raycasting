@@ -55,12 +55,15 @@ int main(void)
 
     EnableCursor();
     ToggleFullscreen();
+    SetExitKey(0);
 
     SetTargetFPS(60);
 
     GameState state = MENU;
 
-    while (!WindowShouldClose())
+    int exitApp = 0;
+
+    while (!WindowShouldClose() && exitApp == 0)
     {
         BeginDrawing();
 
@@ -68,6 +71,9 @@ int main(void)
         {
         case MENU:
             HandleMenu(&state, screenWidth, screenHeight);
+            if (IsKeyPressed(KEY_ESCAPE)) {
+                exitApp = 1; 
+            }
             break;
         case GAME:
             HandleGame(screenWidth, screenHeight);
