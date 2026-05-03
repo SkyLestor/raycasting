@@ -9,7 +9,16 @@
 #define MAP_HEIGHT 8
 
 
-// Function decla
+typedef enum GameState
+{
+    MENU,
+    GAME,
+    EDITOR
+} GameState;
+
+
+
+// Function declarations
 void HandleMenu(GameState *state, int screenWidth, int screenHeight);
 void HandleEditor(GameState *state, int screenWidth, int screenHeight);
 void HandleGame(int screenWidth, int screenHeight);
@@ -25,13 +34,6 @@ int worldMap[MAP_WIDTH][MAP_HEIGHT] = {
     {1, 0, 0, 0, 0, 0, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 1},
     {1, 1, 1, 1, 1, 1, 1, 1}};
-
-typedef enum GameState
-{
-    MENU,
-    GAME,
-    EDITOR
-} GameState;
 
 Color wallColors[4] = {BLANK, RED, BLUE, GREEN};
 
@@ -60,11 +62,12 @@ int main(void)
 
     while (!WindowShouldClose())
     {
+        BeginDrawing();
 
         switch (state)
         {
         case MENU:
-            HandleMenu();
+            HandleMenu(&state, screenWidth, screenHeight);
             break;
         case GAME:
             HandleGame(screenWidth, screenHeight);
@@ -75,7 +78,7 @@ int main(void)
             break;
 
         case EDITOR:
-            HandleEditor();
+            HandleEditor(&state, screenWidth, screenHeight);
             break;
         }
 
@@ -101,12 +104,10 @@ void HandleMenu(GameState *state, int screenWidth, int screenHeight) {
         EnableCursor(); 
     }
 
-    BeginDrawing();
     ClearBackground(DARKGRAY);
     DrawText("WOLFENSTEIN CLONE", screenWidth / 2 - 200, screenHeight / 2 - 50, 40, RAYWHITE);
     DrawText("Press ENTER to Play", screenWidth / 2 - 150, screenHeight / 2 + 20, 20, LIGHTGRAY);
     DrawText("Press E for Editor", screenWidth / 2 - 140, screenHeight / 2 + 60, 20, LIGHTGRAY);
-    EndDrawing();
 }
 
 void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
@@ -132,7 +133,6 @@ void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
         }
     }
 
-    BeginDrawing();
     ClearBackground(RAYWHITE);
     DrawText("MAP EDITOR - Press ESC to return", 20, 20, 20, DARKGRAY);
     DrawText(TextFormat("Current Brush: %d (Press 0-3 to change)", currentBrush), 20, 50, 20, DARKGRAY);
@@ -148,7 +148,6 @@ void HandleEditor(GameState *state, int screenWidth, int screenHeight) {
             DrawRectangleLinesEx(rect, 1, DARKGRAY); // Draw grid outlines
         }
     }
-    EndDrawing();
 }
 
 void HandleGame(int screenWidth, int screenHeight)
@@ -212,7 +211,6 @@ void HandleGame(int screenWidth, int screenHeight)
     plane.x = plane.x * cos(rotAngle) - plane.y * sin(rotAngle);
     plane.y = oldPlaneX * sin(rotAngle) + plane.y * cos(rotAngle);
 
-    BeginDrawing();
 
     ClearBackground(RAYWHITE);
 
